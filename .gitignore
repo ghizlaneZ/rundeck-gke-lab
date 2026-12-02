@@ -1,0 +1,78 @@
+# ============================================================
+# .gitignore du lab Rundeck sur GKE
+# Règle d'or : aucun secret, aucune clé, aucun .tfstate dans Git.
+# Le dépôt est PUBLIC : tout ce qui est commité est visible de tous.
+# ============================================================
+
+# --- Terraform ---------------------------------------------
+# Dossier de travail local (plugins/providers téléchargés, très volumineux)
+.terraform/
+# État Terraform : contient en clair des ids et parfois des secrets.
+# Il vit dans un bucket GCS privé, jamais dans Git.
+*.tfstate
+*.tfstate.*
+# Sauvegardes et plans binaires (peuvent contenir des valeurs sensibles)
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+# Variables locales : valeurs propres à toi (id de projet, e-mails, etc.)
+*.tfvars
+*.tfvars.json
+# On garde en revanche un exemple sans valeur sensible :
+!terraform.tfvars.example
+# Overrides locaux
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# NB : .terraform.lock.hcl est volontairement COMMITÉ (il fige les versions des providers)
+
+# --- Secrets et clés ---------------------------------------
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+# Clés de comptes de service GCP (on utilise Workload Identity, donc il n'y en a pas)
+*-key.json
+*credentials*.json
+service-account*.json
+application_default_credentials.json
+# Fichiers d'environnement
+.env
+.env.*
+!.env.example
+*.secret
+*.secrets
+secrets/
+
+# --- Kubernetes / Helm / Ansible ---------------------------
+# kubeconfig : donne l'accès au cluster
+kubeconfig
+*.kubeconfig
+.kube/
+# Valeurs Helm locales avec secrets
+values-secret*.yaml
+values.local.yaml
+# Archives de charts générées
+*.tgz
+charts/*/charts/
+# Ansible : mots de passe de vault et fichiers temporaires
+.vault_pass
+.vault_pass.txt
+*.retry
+.ansible/
+
+# --- Python (venv pour Ansible) ----------------------------
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# --- Éditeurs et système -----------------------------------
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
